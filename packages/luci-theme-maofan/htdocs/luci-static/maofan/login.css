@@ -254,7 +254,7 @@ html[data-darkmode="true"] .mf-login-body.has-photo .mf-login-scrim {
 	justify-content: center;
 	width: 24px;
 	height: 24px;
-	border-radius: 999px;
+	border-radius: 6px;
 	background: var(--mf-subtle);
 	border: 1px solid var(--mf-border);
 	opacity: 0.92;
@@ -284,7 +284,7 @@ html[data-darkmode="true"] .mf-login-cat {
 	display: inline-flex;
 	align-items: center;
 	padding: 3px;
-	border-radius: 999px;
+	border-radius: 6px;
 	background: var(--mf-subtle);
 	border: 1px solid var(--mf-border);
 	gap: 2px;
@@ -299,7 +299,7 @@ html[data-darkmode="true"] .mf-login-cat {
 	height: 25px;
 	padding: 0;
 	border: 0;
-	border-radius: 999px;
+	border-radius: 6px;
 	background: transparent;
 	color: var(--mf-muted);
 	cursor: pointer;
@@ -531,7 +531,7 @@ html[data-darkmode="true"] .mf-login-cat {
 	gap: 6px;
 	height: 32px;
 	padding: 0 13px;
-	border-radius: 999px;
+	border-radius: 6px;
 	border: 1px solid var(--mf-pill-border);
 	background: var(--mf-pill-bg);
 	color: var(--mf-pill-ink);
