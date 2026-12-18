@@ -201,7 +201,7 @@ header #topmenu a:hover {
 	min-height: 41px;
 	padding: 9px 13px;
 	margin: 0;
-	border-radius: 10px;
+	border-radius: 6px;
 	background: transparent;
 	color: var(--mf-ink);
 	font-size: 14px;
@@ -297,7 +297,7 @@ header #topmenu .dropdown-menu a {
 	font-size: 13px;
 	color: var(--mf-muted);
 	gap: 8px;
-	border-radius: 8px;
+	border-radius: 4px;
 }
 
 header #topmenu .dropdown-menu a:hover {
@@ -422,7 +422,7 @@ header #indicators [data-indicator][data-clickable]:hover {
 	height: 34px;
 	flex: none;
 	padding: 0;
-	border-radius: 10px;
+	border-radius: 6px;
 	border: 1px solid var(--mf-border);
 	background: var(--mf-card-subtle);
 	color: var(--mf-muted);
@@ -626,7 +626,7 @@ body > footer a:hover {
 		padding: 6px 11px;
 		gap: 6px;
 		font-size: 13px;
-		border-radius: 10px;
+		border-radius: 6px;
 		white-space: nowrap;
 	}
 	html[data-nav="top"] header #topmenu > li > a .mf-nav-icon {
@@ -668,7 +668,7 @@ body > footer a:hover {
 		padding: 6px;
 		background: var(--mf-card);
 		border: 1px solid var(--mf-border);
-		border-radius: 14px;
+		border-radius: 8px;
 		box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
 		z-index: 900;
 	}
@@ -691,7 +691,7 @@ body > footer a:hover {
 	html[data-nav="top"] header #topmenu .dropdown-menu a:hover {
 		min-height: 34px;
 		padding: 6px 11px;
-		border-radius: 9px;
+		border-radius: 5px;
 		font-size: 13px;
 		white-space: nowrap;
 	}
@@ -786,14 +786,14 @@ body > footer a:hover {
 .cbi-section {
 	background: var(--mf-card);
 	border: 1px solid var(--mf-border);
-	border-radius: 16px;
+	border-radius: 9px;
 	padding: 18px 20px;
 	margin-bottom: 16px;
 	box-shadow: var(--mf-shadow);
 }
 
 .cbi-section .cbi-section {
-	border-radius: 12px;
+	border-radius: 7px;
 	box-shadow: none;
 	background: var(--mf-card-subtle);
 	padding: 14px 16px;
@@ -824,7 +824,7 @@ ul.cbi-tabmenu {
 	background: var(--mf-card);
 	background-image: none;
 	border: 1px solid var(--mf-border);
-	border-radius: 12px;
+	border-radius: 7px;
 	box-shadow: var(--mf-shadow);
 }
 
@@ -850,7 +850,7 @@ ul.cbi-tabmenu > .cbi-tab-disabled {
 	margin: 0;
 	padding: 0;
 	border: 0;
-	border-radius: 8px;
+	border-radius: 4px;
 	background: transparent;
 	background-image: none;
 	color: var(--mf-muted);
@@ -890,7 +890,7 @@ ul.cbi-tabmenu > li > a {
 	font-size: 13px;
 	font-weight: 600;
 	color: inherit;
-	border-radius: 8px;
+	border-radius: 4px;
 	text-decoration: none;
 }
 
@@ -935,12 +935,12 @@ ul.cbi-tabmenu > li.cbi-tab > a {
 
 .table .tr.table-titles > .th:first-child,
 .table .tr.cbi-section-table-titles > .th:first-child {
-	border-radius: 9px 0 0 9px;
+	border-radius: 5px 0 0 5px;
 }
 
 .table .tr.table-titles > .th:last-child,
 .table .tr.cbi-section-table-titles > .th:last-child {
-	border-radius: 0 9px 9px 0;
+	border-radius: 0 5px 5px 0;
 }
 
 .table .tr.cbi-section-table-descr > .th {
@@ -1027,7 +1027,7 @@ textarea,
 .cbi-dropdown:not(.btn):not(.cbi-button) {
 	max-width: 100%;
 	min-height: 34px;
-	border-radius: 9px;
+	border-radius: 5px;
 	border: 1px solid var(--mf-border);
 	background: var(--mf-card);
 	background-image: none;
@@ -1057,7 +1057,7 @@ textarea.cbi-input-textarea,
 pre {
 	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 	font-size: 12px;
-	border-radius: 12px;
+	border-radius: 7px;
 	border: 1px solid var(--mf-border);
 	background: var(--mf-card-subtle);
 	color: var(--mf-ink);
@@ -1083,13 +1083,13 @@ pre {
 .cbi-dropdown[open] > ul.dropdown {
 	background: var(--mf-card);
 	border: 1px solid var(--mf-border);
-	border-radius: 10px;
+	border-radius: 6px;
 	box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
 	padding: 4px;
 }
 
 .cbi-dropdown[open] > ul.dropdown > li {
-	border-radius: 7px;
+	border-radius: 4px;
 	padding: 6px 10px;
 	color: var(--mf-ink);
 }
@@ -1120,7 +1120,7 @@ input[type="checkbox"] {
 input[type="checkbox"]::before {
 	width: 16px;
 	height: 16px;
-	border-radius: 5px;
+	border-radius: 3px;
 	background: var(--mf-card);
 	border: 1.5px solid var(--border-color-high);
 	transition: background 0.16s ease, border-color 0.16s ease;
@@ -1237,7 +1237,7 @@ input[type="radio"]::after {
 	height: auto;
 	min-height: 32px;
 	padding: 5px 13px;
-	border-radius: 9px;
+	border-radius: 5px;
 	border: 1px solid var(--mf-border);
 	background: var(--mf-card);
 	background-image: none;
@@ -1344,7 +1344,7 @@ input[type="radio"]::after {
 	padding: 14px 18px;
 	background: var(--mf-card);
 	border: 1px solid var(--mf-border);
-	border-radius: 14px;
+	border-radius: 8px;
 	box-shadow: var(--mf-shadow);
 	text-align: right;
 	border-top: 1px solid var(--mf-border);
@@ -1364,7 +1364,7 @@ input[type="radio"]::after {
 /* Network Interfaces & Wireless Boxes */
 .ifacebox {
 	border: 1px solid var(--mf-border);
-	border-radius: 12px;
+	border-radius: 7px;
 	margin: 4px 8px 4px 0;
 	background: var(--mf-card);
 	background-image: none;
@@ -1427,7 +1427,7 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 	align-items: center;
 	gap: 4px;
 	padding: 2px 6px;
-	border-radius: 7px;
+	border-radius: 4px;
 	border: 1px solid var(--mf-border);
 	background: var(--mf-card);
 	background-image: none;
@@ -1447,7 +1447,7 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 }
 
 .zonebadge {
-	border-radius: 8px;
+	border-radius: 4px;
 	padding: 3px 9px;
 	font-size: 12px;
 	font-weight: 600;
@@ -1456,7 +1456,7 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 
 /* Alerts, Modals & Progress Bars */
 .alert-message {
-	border-radius: 12px;
+	border-radius: 7px;
 	border: 1px solid var(--mf-border);
 	background: var(--mf-card);
 	color: var(--mf-ink);
@@ -1496,7 +1496,7 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 }
 
 .modal {
-	border-radius: 18px;
+	border-radius: 10px;
 	padding: 20px 22px;
 	background: var(--mf-card);
 	color: var(--mf-ink);
@@ -1546,7 +1546,7 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 }
 
 .cbi-dynlist > .item {
-	border-radius: 9px;
+	border-radius: 5px;
 	border-color: var(--mf-border);
 	background: var(--mf-card-subtle);
 	color: var(--mf-ink);
@@ -1601,7 +1601,7 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 		background: var(--mf-card);
 		color: var(--mf-ink);
 		border: 1px solid var(--mf-border);
-		border-radius: 9px;
+		border-radius: 5px;
 		padding: 0 11px;
 		font-size: 12px;
 		font-weight: 600;
@@ -1621,7 +1621,7 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 	.mf-foot-icon-btn {
 		width: 32px;
 		height: 32px;
-		border-radius: 9px;
+		border-radius: 5px;
 	}
 	.mf-foot-icon-btn svg {
 		width: 15px;
@@ -1676,7 +1676,7 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 	}
 	.cbi-section {
 		padding: 14px;
-		border-radius: 14px;
+		border-radius: 8px;
 		overflow-x: auto;
 		-webkit-overflow-scrolling: touch;
 	}
@@ -1738,6 +1738,6 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 		width: calc(100vw - 20px);
 		max-width: calc(100vw - 20px);
 		padding: 14px 16px;
-		border-radius: 14px;
+		border-radius: 8px;
 	}
 }

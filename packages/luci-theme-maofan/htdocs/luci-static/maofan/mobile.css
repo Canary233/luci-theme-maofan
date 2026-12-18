@@ -412,7 +412,7 @@ header h3 a, header .brand {
 	.td .ifacebox .ifacebox-head {
 		min-width: 25%;
 		justify-content: space-around;
-		border-radius: 4px 0 0 4px;
+		border-radius: 2px 0 0 2px;
 	}
 
 	.td .ifacebox .ifacebox-head,

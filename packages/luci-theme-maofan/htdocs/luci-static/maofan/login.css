@@ -201,7 +201,7 @@ html[data-darkmode="true"] .mf-login-body.has-photo .mf-login-scrim {
 .mf-login-card {
 	width: min(392px, 100%);
 	padding: 30px 30px 28px;
-	border-radius: 22px;
+	border-radius: 12px;
 	background: var(--mf-card-bg);
 	border: 1px solid var(--mf-card-border);
 	box-shadow: var(--mf-card-shadow);
@@ -329,7 +329,7 @@ html[data-darkmode="true"] .mf-login-cat {
 	gap: 9px;
 	padding: 10px 12px;
 	margin-bottom: 16px;
-	border-radius: 11px;
+	border-radius: 6px;
 	background: var(--mf-danger-bg);
 	color: var(--mf-danger-fg);
 	font-size: 12px;
@@ -397,7 +397,7 @@ html[data-darkmode="true"] .mf-login-cat {
 	width: 100%;
 	height: 44px;
 	padding: 0 42px 0 39px;
-	border-radius: 11px;
+	border-radius: 6px;
 	border: 1.5px solid var(--mf-border);
 	background: var(--mf-input-bg);
 	color: var(--mf-ink);
@@ -422,7 +422,7 @@ html[data-darkmode="true"] .mf-login-cat {
 	width: 32px;
 	height: 32px;
 	border: 0;
-	border-radius: 8px;
+	border-radius: 4px;
 	background: transparent;
 	color: var(--mf-muted);
 	display: inline-flex;
@@ -462,7 +462,7 @@ html[data-darkmode="true"] .mf-login-cat {
 	height: 44px;
 	width: 100%;
 	border: 1px solid transparent;
-	border-radius: 11px;
+	border-radius: 6px;
 	background: var(--mf-primary);
 	color: var(--mf-primary-fg);
 	font: inherit;
@@ -574,7 +574,7 @@ html[data-darkmode="true"] .mf-login-cat {
 @media (max-width: 480px) {
 	.mf-login-card {
 		padding: 24px 22px 22px;
-		border-radius: 20px;
+		border-radius: 11px;
 	}
 	.mf-login-brand-name {
 		font-size: 23px;
