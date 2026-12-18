@@ -101,17 +101,6 @@ function cardHeader(iconName, title, iconCls, extra) {
 	return head;
 }
 
-function formatUptime(v) {
-	if (v == null)
-		return '—';
-	var d = Math.floor(v / 86400);
-	var h = Math.floor((v % 86400) / 3600);
-	var m = Math.floor((v % 3600) / 60);
-	if (d > 0)
-		return d + ' 天 ' + h + ' 小时';
-	return h + ' 小时 ' + m + ' 分钟';
-}
-
 function formatClock(unixSec, withSeconds) {
 	var d = new Date(unixSec * 1000);
 	var hh = String(d.getHours()).padStart(2, '0');
@@ -1937,19 +1926,6 @@ function mount(root, api) {
 		}, 'mf-btn mf-primary mf-reboot-btn', 'reboot');
 		var top = add(el('div', 'mf-top'), [topLeft, rebootBtn]);
 
-		// Status banner
-		var statusDot = el('span', 'mf-pulse-dot');
-		var statusWanText = el('strong', '', '网络检测中');
-		var statusDevText = el('span', '', '0 台已发现设备');
-		var statusUptimeText = el('span', '', '已运行 —');
-		var statusEl = add(el('div', 'mf-status'), [
-			add(el('span', 'mf-status-item'), [statusDot, statusWanText]),
-			el('span', 'mf-status-sep', ''),
-			add(el('span', 'mf-status-item'), [icon('devices', 'mf-status-ico'), statusDevText]),
-			el('span', 'mf-status-sep', ''),
-			add(el('span', 'mf-status-item'), [icon('clock', 'mf-status-ico'), statusUptimeText])
-		]);
-
 		var errorEl = el('div', 'mf-notice warn', '');
 		errorEl.style.display = 'none';
 
@@ -2373,7 +2349,7 @@ function mount(root, api) {
 			rightBottomCol
 		]);
 
-		add(root, [top, statusEl, errorEl, metrics, rowMid, rowBottom, portsCard]);
+		add(root, [top, errorEl, metrics, rowMid, rowBottom, portsCard]);
 
 		var overlayHelpers = {
 			icon: icon,
@@ -2401,11 +2377,6 @@ function mount(root, api) {
 		ui = {
 			modelEl: modelEl,
 			updatePill: updatePill,
-			statusEl: statusEl,
-			statusDot: statusDot,
-			statusWanText: statusWanText,
-			statusDevText: statusDevText,
-			statusUptimeText: statusUptimeText,
 			errorEl: errorEl,
 			downNum: downCard.numEl,
 			downUnit: downCard.unitEl,
@@ -2874,26 +2845,8 @@ function mount(root, api) {
 			: ((activeWan && activeWan.nat !== undefined) ? activeWan.nat : s.nat);
 		var uplink = core.uplink(activeWan || s.wan);
 
-		ui.statusEl.classList.toggle('is-down', wanSummary.state === 'down');
-		ui.statusEl.classList.toggle('is-warn', wanSummary.state === 'partial');
-		ui.statusDot.classList.toggle('is-down', wanSummary.state === 'down');
-		ui.statusDot.classList.toggle('is-warn', wanSummary.state === 'partial');
-		var statusWanText;
-		if (isMultiWan) {
-			if (wanSummary.state === 'ok')
-				statusWanText = wanSummary.total === 2 ? '双 WAN 正常' : ('多 WAN 正常（' + wanSummary.online + '/' + wanSummary.total + '）');
-			else if (wanSummary.state === 'partial')
-				statusWanText = 'WAN 部分在线（' + wanSummary.online + '/' + wanSummary.total + ' · ' + wanSummary.offlineNames.join(', ') + ' 离线）';
-			else
-				statusWanText = 'WAN 均未连接';
-		} else {
-			statusWanText = uplink.status;
-		}
-		setText(ui.statusWanText, statusWanText);
 		setText(ui.wanIpLabel, isMultiWan ? 'WAN IPv4' : uplink.ipLabel);
 		setText(ui.natTitleEl, isMultiWan ? 'NAT 类型' : uplink.natTitle);
-		setText(ui.statusDevText, (s.clients || []).length + ' 台在线客户端');
-		setText(ui.statusUptimeText, '已运行 ' + formatUptime(s.uptime));
 
 		if (errorText) {
 			setText(ui.errorEl, errorText);
