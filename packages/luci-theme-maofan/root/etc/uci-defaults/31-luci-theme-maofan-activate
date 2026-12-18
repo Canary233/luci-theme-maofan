@@ -1,0 +1,14 @@
+#!/bin/sh
+# 主题随固件内置时，首次启动若用户还没显式选过主题（仍是 bootstrap/argon 默认值），
+# 直接切到 maofan；已经选过的主题不覆盖。
+[ -f /etc/config/luci ] || exit 0
+
+cur="$(uci -q get luci.main.mediaurlbase)"
+case "$cur" in
+	""|/luci-static/bootstrap|/luci-static/bootstrap-light|/luci-static/bootstrap-dark|/luci-static/argon)
+		uci -q set luci.main.mediaurlbase=/luci-static/maofan
+		uci -q commit luci
+	;;
+esac
+
+exit 0

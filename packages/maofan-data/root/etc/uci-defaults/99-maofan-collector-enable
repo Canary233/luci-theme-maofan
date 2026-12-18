@@ -1,0 +1,10 @@
+#!/bin/sh
+# /etc/rc.d 不随 sysupgrade 保留：散文件安装或恢复配置后 maofan-collector 可能
+# 处于未启用状态，仪表盘的每设备速率就会是空的。这里每次升级后补一次 enable，
+# 服务没跑就顺手拉起来。
+[ -x /etc/init.d/maofan-collector ] || exit 0
+
+/etc/init.d/maofan-collector enabled || /etc/init.d/maofan-collector enable
+/etc/init.d/maofan-collector running || /etc/init.d/maofan-collector start
+
+exit 0
