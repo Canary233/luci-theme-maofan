@@ -230,7 +230,7 @@ let gateway_latency_ip = null;
 // Live rates update every 3s (6s/9s under high conntrack load) even when nlbwmon is active,
 // eliminating nlbwmon's 30s refresh lag while keeping nlbwmon for accurate daily/monthly totals.
 const CT_LIVE_INTERVAL = 3;
-const CT_DEVICE_INTERVAL = 12;
+const CT_DEVICE_INTERVAL = 20;
 let accounting_source = 'none';
 let nlbw_probe_done = false;
 let nlbw_available = false;
@@ -246,6 +246,7 @@ let ct_live_prev_mono = null;
 let lan_ip_to_mac = {};
 let lan_self_ip = null;
 let lan_self_ips = {};
+let lan_v4_octets = 3;
 
 function probe_all_gateways(mono, wan_info) {
 	let active = {};
@@ -428,6 +429,8 @@ function poll_known_clients(now_ts) {
 	let lan = ubus_call('network.interface.lan', 'status');
 	let lan_dev = lan.l3_device;
 	lan_self_ip = lan['ipv4-address']?.[0]?.address ?? null;
+	let lan_mask = lan['ipv4-address']?.[0]?.mask ?? 24;
+	lan_v4_octets = (lan_mask >= 24) ? 3 : (lan_mask >= 16 ? 2 : 1);
 	let next_self = {};
 	for (let a in (lan['ipv4-address'] ?? []))
 		if (a?.address) next_self[canon_ip(a.address)] = true;
@@ -562,6 +565,39 @@ function poll_known_clients(now_ts) {
 	return changed;
 }
 
+// Extract a whitespace-delimited field value starting at byte offset `pos`
+function ct_field(line, pos) {
+	let sp = index(line, ' ', pos);
+	return sp < 0 ? substr(line, pos) : substr(line, pos, sp - pos);
+}
+
+// Protocol is the 3rd whitespace-delimited token of a conntrack line
+const CT_PROTO_RE = /^[^ ]+ +[^ ]+ +([^ ]+)/;
+
+// IPv4 prefixes ("=10.0.1.") that any LAN-related conntrack line must contain
+function ct_lan_prefixes() {
+	let pfx = [], seen = {};
+	let add = (ip) => {
+		let m = match(ip, /^(\d+)\.(\d+)\.(\d+)\./);
+		if (!m)
+			return;
+		let p = '=' + m[1] + '.';
+		if (lan_v4_octets >= 2)
+			p += m[2] + '.';
+		if (lan_v4_octets >= 3)
+			p += m[3] + '.';
+		if (!seen[p]) {
+			seen[p] = true;
+			push(pfx, p);
+		}
+	};
+	for (let ip in lan_self_ips)
+		add(ip);
+	for (let ip, mac in lan_ip_to_mac)
+		add(ip);
+	return pfx;
+}
+
 function poll_conntrack_accounting(mono, now) {
 	if (!fs.access('/proc/net/nf_conntrack'))
 		return false;
@@ -592,40 +628,47 @@ function poll_conntrack_accounting(mono, now) {
 		return v;
 	};
 	let line;
+	let lan_pfx = ct_lan_prefixes();
 	while ((line = ct_file.read('line')) != null && length(line)) {
-		let tline = trim(line);
-		if (!length(tline))
-			continue;
-		let parts = split(tline, /\s+/);
-		let plen = length(parts);
-		if (plen < 12)
-			continue;
-		let proto = parts[2];
-		let s1 = null, d1 = null, sp1 = '', dp1 = '', b1 = null;
-		let s2 = null, d2 = null, b2 = null;
-		for (let i = 4; i < plen; i++) {
-			let tok = parts[i];
-			let p4 = substr(tok, 0, 4);
-			if (p4 == 'src=') {
-				if (s1 == null) s1 = substr(tok, 4);
-				else if (s2 == null) s2 = substr(tok, 4);
-			} else if (p4 == 'dst=') {
-				if (d1 == null) d1 = substr(tok, 4);
-				else if (d2 == null) d2 = substr(tok, 4);
-			} else {
-				let p6 = substr(tok, 0, 6);
-				if (p6 == 'sport=') {
-					if (!length(sp1)) sp1 = substr(tok, 6);
-				} else if (p6 == 'dport=') {
-					if (!length(dp1)) dp1 = substr(tok, 6);
-				} else if (p6 == 'bytes=') {
-					if (b1 == null) b1 = +substr(tok, 6);
-					else if (b2 == null) { b2 = +substr(tok, 6); break; }
+		// Cheap prefilter: drop IPv4 flows that cannot involve a LAN address before
+		// tokenizing the whole line. IPv6 lines are always parsed (compressed addresses).
+		if (length(lan_pfx) && index(line, ':') < 0) {
+			let hit = false;
+			for (let pfx in lan_pfx) {
+				if (index(line, pfx) >= 0) {
+					hit = true;
+					break;
 				}
 			}
+			if (!hit)
+				continue;
 		}
-		if (b1 == null || b2 == null || !s1 || !d1)
+		let p_src = index(line, 'src=');
+		if (p_src < 0)
 			continue;
+		let p_dst = index(line, 'dst=', p_src);
+		let p_bytes = index(line, 'bytes=', p_src);
+		if (p_dst < 0 || p_bytes < 0)
+			continue;
+		let p_src2 = index(line, 'src=', p_bytes);
+		if (p_src2 < 0)
+			continue;
+		let p_bytes2 = index(line, 'bytes=', p_src2);
+		if (p_bytes2 < 0)
+			continue;
+		let s1 = ct_field(line, p_src + 4);
+		let d1 = ct_field(line, p_dst + 4);
+		let b1 = +ct_field(line, p_bytes + 6);
+		let s2 = ct_field(line, p_src2 + 4);
+		let b2 = +ct_field(line, p_bytes2 + 6);
+		if (!length(s1) || !length(d1))
+			continue;
+		let p_sp = index(line, 'sport=', p_dst);
+		let p_dp = index(line, 'dport=', p_dst);
+		let sp1 = (p_sp >= 0 && p_sp < p_bytes) ? ct_field(line, p_sp + 6) : '';
+		let dp1 = (p_dp >= 0 && p_dp < p_bytes) ? ct_field(line, p_dp + 6) : '';
+		let pm = match(line, CT_PROTO_RE);
+		let proto = pm ? pm[1] : '';
 		has_any_bytes = true;
 
 		let s1k = ct_canon(s1);
@@ -999,7 +1042,7 @@ while (running) {
 	// even when nlbwmon is active, so client speeds respond in real time alongside WAN speed.
 	if (mono != null) {
 		let ct_cnt = read_num('/proc/sys/net/netfilter/nf_conntrack_count') ?? 0;
-		let ct_gap = ct_cnt > 6000 ? 9 : (ct_cnt > 3500 ? 6 : CT_LIVE_INTERVAL);
+		let ct_gap = ct_cnt > 6000 ? 12 : (ct_cnt > 3000 ? 9 : (ct_cnt > 1200 ? 6 : CT_LIVE_INTERVAL));
 		ct_live_interval = ct_gap;
 		if ((mono - ct_last_poll_mono) >= ct_gap) {
 			if (!length(keys(lan_ip_to_mac)))

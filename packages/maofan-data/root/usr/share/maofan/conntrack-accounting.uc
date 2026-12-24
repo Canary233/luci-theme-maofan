@@ -1,6 +1,6 @@
 'use strict';
 
-const MISSING_FLOW_TTL = 120;
+const MISSING_FLOW_TTL = 60;
 const MAX_MISSING_FLOWS = 4096;
 
 export function sample_conntrack_flow(baselines, key, rx, tx, mono) {

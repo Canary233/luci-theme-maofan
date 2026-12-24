@@ -1,0 +1,14 @@
+#!/bin/sh
+# 早前用 install.sh 以散文件方式装过 maofan 的设备：这些文件被写进了
+# /etc/sysupgrade.conf，sysupgrade 后会把旧的散文件盖回 /usr 和 /www，
+# 覆盖固件里更新的同名包文件。包已经内置，这里把它们从保留列表里去掉。
+[ -f /etc/sysupgrade.conf ] || exit 0
+
+if grep -q "maofan" /etc/sysupgrade.conf; then
+	sed -i '/maofan/d' /etc/sysupgrade.conf
+fi
+
+# 散文件安装留下的清单文件，包安装不再使用
+rm -f /etc/maofan/installed-files.list
+
+exit 0

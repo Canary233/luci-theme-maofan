@@ -1283,6 +1283,7 @@ let response = {
 	uptime: info.uptime,
 	board: {
 		model: clean_board_model(board),
+		hostname: trim('' + (board?.hostname ?? '')),
 		release: board.release?.description
 	},
 	wan: {

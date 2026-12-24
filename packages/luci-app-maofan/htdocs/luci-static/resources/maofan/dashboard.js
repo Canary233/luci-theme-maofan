@@ -1363,7 +1363,7 @@ function mount(root, api) {
 		var brandInput = el('input', 'mf-set-input');
 		brandInput.type = 'text';
 		brandInput.maxLength = 48;
-		brandInput.placeholder = '留空自动读取系统固件名（如 OpenWrt / ImmortalWrt）';
+		brandInput.placeholder = '留空自动读取主机名';
 
 		var wpSelect = el('select', 'mf-set-input');
 		[
@@ -1721,7 +1721,7 @@ function mount(root, api) {
 				document.documentElement.removeAttribute('data-nav');
 			}
 			if (typeof st.brand_title === 'string') {
-				var nextBrand = st.brand_title || (latest && latest.board && latest.board.release && latest.board.release.distribution) || 'OpenWrt';
+				var nextBrand = st.brand_title || (latest && latest.board && latest.board.hostname) || (latest && latest.board && latest.board.release && latest.board.release.distribution) || 'OpenWrt';
 				document.querySelectorAll('.mf-brand-name').forEach(function(n) {
 					setText(n, nextBrand);
 				});

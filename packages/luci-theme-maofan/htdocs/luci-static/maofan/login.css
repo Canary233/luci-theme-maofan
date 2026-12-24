@@ -231,7 +231,6 @@ html[data-darkmode="true"] .mf-login-body.has-photo .mf-login-scrim {
 	align-items: flex-start;
 	align-self: flex-start;
 	max-width: 100%;
-	padding-right: 28px;
 }
 
 .mf-login-brand-name {
@@ -243,33 +242,6 @@ html[data-darkmode="true"] .mf-login-body.has-photo .mf-login-scrim {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-}
-
-.mf-login-pill {
-	position: absolute;
-	top: -7px;
-	right: 0;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 24px;
-	height: 24px;
-	border-radius: 6px;
-	background: var(--mf-subtle);
-	border: 1px solid var(--mf-border);
-	opacity: 0.92;
-}
-
-.mf-login-cat {
-	display: block;
-	width: 14px;
-	height: 15px;
-	object-fit: contain;
-}
-
-html[data-darkmode="true"] .mf-login-cat {
-	filter: brightness(0) invert(1);
-	opacity: 0.92;
 }
 
 .mf-login-model {

@@ -1,6 +1,6 @@
 #!/bin/sh
-# 主题随固件内置时，首次启动若用户还没显式选过主题（仍是 bootstrap/argon 默认值），
-# 直接切到 maofan；已经选过的主题不覆盖。
+# maofan 主题已随固件内置。首次启动时若还没有显式选过主题（仍是 bootstrap/argon
+# 默认值），直接切到 maofan；用户自己选过的主题不会被覆盖。
 [ -f /etc/config/luci ] || exit 0
 
 cur="$(uci -q get luci.main.mediaurlbase)"
