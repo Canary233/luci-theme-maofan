@@ -425,12 +425,44 @@ function flush_daily_flash(now_ts) {
 	}
 }
 
+function lan_device_set() {
+	let set = {};
+	let add = (d) => {
+		if (type(d) == 'string' && length(d) && match(d, /^[A-Za-z0-9_.:-]{1,32}$/))
+			set[d] = true;
+	};
+	let dump = ubus_call('network.interface', 'dump') ?? {};
+	let by_name = {};
+	for (let it in (dump.interface ?? []))
+		if (it?.interface) by_name[it.interface] = it;
+	let lan = by_name['lan'];
+	if (lan) {
+		add(lan.l3_device);
+		add(lan.device);
+	}
+	cfg.foreach('firewall', 'zone', (s) => {
+		if (s.name != 'lan')
+			return;
+		let nets = type(s.network) == 'array' ? s.network : split(trim('' + (s.network ?? '')), /\s+/);
+		for (let net in nets) {
+			let it = by_name[net];
+			if (it) {
+				add(it.l3_device);
+				add(it.device);
+			}
+		}
+	});
+	return set;
+}
+
 function poll_known_clients(now_ts) {
 	let lan = ubus_call('network.interface.lan', 'status');
 	let lan_dev = lan.l3_device;
 	lan_self_ip = lan['ipv4-address']?.[0]?.address ?? null;
 	let lan_mask = lan['ipv4-address']?.[0]?.mask ?? 24;
 	lan_v4_octets = (lan_mask >= 24) ? 3 : (lan_mask >= 16 ? 2 : 1);
+	// Neighbours on every LAN-zone interface (e.g. br-lan + br-ttnode) count as clients
+	let lan_devs = lan_device_set();
 	let next_self = {};
 	for (let a in (lan['ipv4-address'] ?? []))
 		if (a?.address) next_self[canon_ip(a.address)] = true;
@@ -438,6 +470,20 @@ function poll_known_clients(now_ts) {
 		if (a?.address) next_self[canon_ip(a.address)] = true;
 	for (let p in (lan['ipv6-prefix-assignment'] ?? []))
 		if (p?.['local-address']?.address) next_self[canon_ip(p['local-address'].address)] = true;
+	{
+		let dump = ubus_call('network.interface', 'dump') ?? {};
+		for (let it in (dump.interface ?? [])) {
+			let d = it?.l3_device ?? it?.device;
+			if (!d || !lan_devs[d])
+				continue;
+			for (let a in (it['ipv4-address'] ?? []))
+				if (a?.address) next_self[canon_ip(a.address)] = true;
+			for (let a in (it['ipv6-address'] ?? []))
+				if (a?.address) next_self[canon_ip(a.address)] = true;
+			for (let p in (it['ipv6-prefix-assignment'] ?? []))
+				if (p?.['local-address']?.address) next_self[canon_ip(p['local-address'].address)] = true;
+		}
+	}
 	lan_self_ips = next_self;
 	if (!lan_dev)
 		return false;
@@ -461,7 +507,7 @@ function poll_known_clients(now_ts) {
 	let neigh_map = {};
 	for (let line in split(run_command('ip neigh show 2>/dev/null'), '\n')) {
 		let m = match(line, /^([0-9a-fA-F:.]+) dev ([A-Za-z0-9_.:-]+).*lladdr ([0-9a-fA-F:]{17}).* (REACHABLE|STALE|DELAY|PROBE|PERMANENT)/);
-		if (!m || m[2] != lan_dev)
+		if (!m || !lan_devs[m[2]])
 			continue;
 		let addr = m[1];
 		let mac = lc(m[3]);

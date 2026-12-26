@@ -74,6 +74,33 @@ let iface = primary?.name ?? 'wan';
 let dev = primary?.device ?? null;
 let lan = wan_info.by_name['lan'] ?? call('network.interface.lan', 'status');
 
+// LAN-side devices: the primary LAN interface plus every interface that sits in the
+// firewall "lan" zone (e.g. br-ttnode), so their clients are listed too.
+let lan_devs = {};
+{
+	let dump_by_name = {};
+	for (let it in (wan_info.dump_list ?? []))
+		if (it?.interface) dump_by_name[it.interface] = it;
+	let add_dev = (d) => {
+		if (type(d) == 'string' && length(d) && match(d, /^[A-Za-z0-9_.:-]{1,32}$/))
+			lan_devs[d] = true;
+	};
+	add_dev(lan?.l3_device);
+	add_dev(lan?.device);
+	cfg.foreach('firewall', 'zone', (s) => {
+		if (s.name != 'lan')
+			return;
+		let nets = type(s.network) == 'array' ? s.network : split(trim('' + (s.network ?? '')), /\s+/);
+		for (let net in nets) {
+			let it = dump_by_name[net];
+			if (it) {
+				add_dev(it.l3_device);
+				add_dev(it.device);
+			}
+		}
+	});
+}
+
 let counters = null;
 let wan_counters = {};
 let seen_cdev = {};
@@ -195,7 +222,7 @@ let known_map = (type(daily_raw?.known_clients) == 'object') ? daily_raw.known_c
 let neigh_clients = {};
 for (let line in split(command('ip neigh show 2>/dev/null'), '\n')) {
 	let m = match(line, /^([0-9a-fA-F:.]+) dev ([A-Za-z0-9_.:-]+).*lladdr ([0-9a-fA-F:]{17}).* (REACHABLE|STALE|DELAY|PROBE|PERMANENT)/);
-	if (!m || m[2] != lan.l3_device)
+	if (!m || !lan_devs[m[2]])
 		continue;
 	let addr = m[1];
 	let mac = lc(m[3]);
@@ -1196,6 +1223,39 @@ if (cache_valid && type(cache.devices) == 'object') {
 	}
 }
 
+// Live per-client rates come straight from lanspeedd (eBPF/edge accounting) when it
+// is running; the collector's conntrack accounting is only the fallback. Historical
+// points (h) keep coming from the collector so the sparklines stay continuous.
+let lanspeed_rates_used = false;
+{
+	let ls_clients = call('lanspeed', 'clients');
+	if (type(ls_clients?.clients) == 'array') {
+		let ls_rates = {};
+		for (let c in ls_clients.clients) {
+			let mac = lc('' + (c?.mac ?? ''));
+			if (!length(mac) || c?.rx_bps == null || c?.tx_bps == null)
+				continue;
+			ls_rates[mac] = {
+				rx: int(+c.rx_bps + 0.5),
+				tx: int(+c.tx_bps + 0.5)
+			};
+		}
+		if (length(ls_rates)) {
+			let merged = type(cached_rates) == 'object' ? cached_rates : {};
+			for (let mac, r in ls_rates) {
+				let prev = merged[mac];
+				merged[mac] = {
+					rx: r.rx,
+					tx: r.tx,
+					h: type(prev?.h) == 'array' ? prev.h : []
+				};
+			}
+			cached_rates = merged;
+			lanspeed_rates_used = true;
+		}
+	}
+}
+
 let accounting_available = usage != null;
 let accounting_source = accounting_available ? 'nlbwmon' : 'none';
 if (!accounting_available && (
@@ -1337,6 +1397,7 @@ let response = {
 	accounting: {
 		available: accounting_available,
 		source: accounting_source,
+		rates_source: lanspeed_rates_used ? 'lanspeed' : (cached_rates ? 'collector' : 'none'),
 		period: nlbw_period,
 		interval: cache_valid ? (cache.device_interval ?? 30) : 30,
 		updated: cache_valid ? cache.device_updated : null,
