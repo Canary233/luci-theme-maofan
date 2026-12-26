@@ -488,6 +488,10 @@ function resolve_wans(cfg_wan, dump_list, fw_zones, opts) {
 		selected_set[n] = true;
 
 	sort(selected_names, (a, b) => {
+		// Keep the default "wan" interface first so the dashboard always shows it as
+		// the leading uplink (other uplinks such as WG / wg6 follow).
+		if (a == 'wan' || b == 'wan')
+			return a == b ? 0 : (a == 'wan' ? -1 : 1);
 		let ma = type(by_name[a]?.metric) == 'int' ? by_name[a].metric : 999999;
 		let mb = type(by_name[b]?.metric) == 'int' ? by_name[b].metric : 999999;
 		if (ma != mb)
