@@ -1235,9 +1235,15 @@ let lanspeed_rates_used = false;
 			let mac = lc('' + (c?.mac ?? ''));
 			if (!length(mac) || c?.rx_bps == null || c?.tx_bps == null)
 				continue;
+			// Only trust lanspeed when both directions have full coverage; ports it
+			// labels "partial" (e.g. veth/bridge members) badly under-count.
+			let meta = c.rate_meta ?? {};
+			if ((meta?.rx?.coverage ?? 'full') != 'full' || (meta?.tx?.coverage ?? 'full') != 'full')
+				continue;
 			ls_rates[mac] = {
-				rx: int(+c.rx_bps + 0.5),
-				tx: int(+c.tx_bps + 0.5)
+				// lanspeed reports bits/s; the dashboard (and the collector) work in bytes/s
+				rx: int(+c.rx_bps / 8 + 0.5),
+				tx: int(+c.tx_bps / 8 + 0.5)
 			};
 		}
 		if (length(ls_rates)) {
